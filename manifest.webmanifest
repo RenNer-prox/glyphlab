@@ -1,0 +1,11 @@
+{
+  "name": "GlyphLab — Make a mark",
+  "short_name": "GlyphLab",
+  "description": "An offline-first SVG badge and logo studio.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101014",
+  "theme_color": "#101014",
+  "icons": []
+}
