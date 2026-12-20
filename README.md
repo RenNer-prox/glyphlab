@@ -11,7 +11,8 @@
 - Live SVG preview with optional grid and expanded canvas.
 - Undo/redo, reset, copy SVG, download SVG, and 2048 × 2048 PNG export.
 - Responsive layout, keyboard shortcuts, reduced-motion support, and accessible control labels.
-- A small service worker caches the app shell for repeat/offline use after the first successful visit.
+- Installable web-app metadata and 192/512 px icons.
+- A small service worker caches the app shell and icons for repeat/offline use after the first successful visit.
 
 ## Use it
 

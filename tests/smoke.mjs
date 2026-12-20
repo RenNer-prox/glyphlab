@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import vm from 'node:vm';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const manifest=JSON.parse(readFileSync(new URL('../manifest.webmanifest',import.meta.url),'utf8'));
+for(const icon of manifest.icons){const path=new URL(`..${icon.src.slice(1)}`,import.meta.url);assert.ok(existsSync(path),`Missing PWA icon ${icon.src}`);const png=readFileSync(path);assert.equal(png.readUInt32BE(16),Number(icon.sizes.split('x')[0]));assert.equal(png.readUInt32BE(20),Number(icon.sizes.split('x')[1]));}
 const js=readFileSync(new URL('../app.js',import.meta.url),'utf8');
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
 assert.equal(new Set(ids).size,ids.length,'HTML IDs must be unique');
@@ -26,6 +28,7 @@ const svg=elements.get('artwork').innerHTML;
 assert.match(svg,/<svg[^>]+viewBox="0 0 512 512"/);
 assert.match(svg,/GLYPHLAB/);
 assert.match(svg,/MAKE SOMETHING GOOD/);
+assert.match(svg,/translate\(256 256\) scale\(1\) translate\(-256 -256\)/,'symbol transform should be centered on the viewBox');
 // A user-supplied title must be escaped before entering SVG markup.
 const title=elements.get('title-input');title.value='<script>alert(1)</script>';title.fire('input');
 assert.ok(!elements.get('artwork').innerHTML.includes('<script>'));
@@ -35,8 +38,11 @@ shapes[2].fire('click');assert.match(elements.get('artwork').innerHTML,/M256 42 
 // Undo and redo restore the shape selection.
 elements.get('undo').fire('click');assert.match(elements.get('artwork').innerHTML,/<circle cx="256" cy="256" r="206"\/>/);
 elements.get('redo').fire('click');assert.match(elements.get('artwork').innerHTML,/M256 42 442 149/);
+// Double border follows the selected shape, and symbol scale stays centered.
+elements.get('double-toggle').checked=true;elements.get('double-toggle').fire('change');
+assert.match(elements.get('artwork').innerHTML,/scale\(\.86\)/);
 // A palette applies all three expected colors.
 palettes[1].fire('click');assert.equal(elements.get('bg-color').value,'#a7f3d0');assert.equal(elements.get('fg-color').value,'#102b28');
 // The controls remain bounded and generate a real SVG after edits.
 elements.get('size-range').value='48';elements.get('size-range').fire('input');assert.match(elements.get('artwork').innerHTML,/<svg/);
-console.log('GlyphLab smoke tests passed: HTML IDs, app boot, SVG render, input escaping, shape change, undo/redo, palette, and live edit.');
+console.log('GlyphLab smoke tests passed: HTML IDs, app boot, SVG render, input escaping, shape change, undo/redo, palette, live edit, and PWA icons.');
